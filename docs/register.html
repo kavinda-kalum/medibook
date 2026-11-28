@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create Account · MediBook Hospital</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="auth">
+    <div class="auth-hero">
+      <h1>Your Health,<br>Our Priority</h1>
+      <p style="opacity:.85">With an account you can book faster, see your prescriptions and keep your medical record up to date.</p>
+      <img src="assets/img/hero-doctor.jpg" alt="Doctor">
+    </div>
+    <div class="auth-form">
+      <form id="form" style="width:min(520px,100%)">
+        <h2 style="color:var(--text)">Create your account</h2>
+        <p class="muted" style="margin:6px 0 22px">Register as a patient to book and manage appointments online.</p>
+        <div class="field"><label>Full name *</label><div class="input-icon"><i class="bi bi-person"></i><input class="input" name="name" required placeholder="e.g. Kamal Silva"></div></div>
+        <div class="grid-2">
+          <div class="field"><label>Email address *</label><div class="input-icon"><i class="bi bi-envelope"></i><input class="input" type="email" name="email" required placeholder="you@example.com"></div></div>
+          <div class="field"><label>Phone number</label><div class="input-icon"><i class="bi bi-telephone"></i><input class="input" name="phone" placeholder="077 123 4567"></div></div>
+          <div class="field"><label>Date of birth</label><input class="input" type="date" name="dob"></div>
+          <div class="field"><label>Gender</label><select class="input" name="gender"><option value="">Select gender</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+          <div class="field"><label>Blood group</label><select class="input" name="bloodGroup"><option value="">Select</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
+          <div class="field"><label>Allergies</label><input class="input" name="allergies" placeholder="e.g. Penicillin (optional)"></div>
+          <div class="field"><label>Password *</label><div class="input-icon"><i class="bi bi-lock"></i><input class="input" type="password" name="password" minlength="6" required placeholder="Min 6 characters"></div></div>
+          <div class="field"><label>Confirm password *</label><div class="input-icon"><i class="bi bi-lock"></i><input class="input" type="password" name="confirm" minlength="6" required></div></div>
+        </div>
+        <button class="btn btn-primary btn-block">Create Account</button>
+        <p style="text-align:center;margin-top:16px" class="muted">Already have an account? <a href="login.html">Login</a> · or <a href="doctors.html">book as a guest</a></p>
+      </form>
+    </div>
+  </div>
+  <script src="js/config.js"></script>
+  <script src="js/core.js"></script>
+  <script>
+    mountSite('login');
+    const next = new URLSearchParams(location.search).get('next');
+    const safeNext = next && /^[\w\-./?=#&%]+$/.test(next) && !next.includes('//') ? next : null;
+    $('#form').onsubmit = e => {
+      e.preventDefault();
+      const data = formData(e.target);
+      if (data.password !== data.confirm) return toast('Passwords do not match.', 'error');
+      delete data.confirm;
+      busy($('button', e.target), async () => {
+        const r = await api('/auth/register', { method: 'POST', body: data });
+        Auth.set(r.token, r.user);
+        location.href = safeNext || 'patient.html';
+      });
+    };
+  </script>
+</body>
+</html>

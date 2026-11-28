@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Track My Booking · MediBook Hospital</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <section class="page-banner"><div class="container"><h1>Track My Booking</h1><p>Booked as a guest? Check or cancel your appointment with your Booking ID.</p></div></section>
+  <section class="section" style="padding-top:36px">
+    <div class="container" style="max-width:640px">
+      <form class="card" id="form">
+        <div class="grid-2">
+          <div class="field"><label>Booking ID</label><input class="input" name="ref" placeholder="APT-12345" required style="text-transform:uppercase"></div>
+          <div class="field"><label>Phone number used for booking</label><input class="input" name="phone" placeholder="077 123 4567" required></div>
+        </div>
+        <button class="btn btn-primary btn-block"><i class="bi bi-search"></i>Find my booking</button>
+      </form>
+      <div id="result" style="margin-top:24px"></div>
+    </div>
+  </section>
+  <script src="js/config.js"></script>
+  <script src="js/core.js"></script>
+  <script>
+    mountSite('track');
+    const params = new URLSearchParams(location.search);
+    const form = $('#form');
+    if (params.get('ref')) form.ref.value = params.get('ref');
+    function show(a, phone) {
+      $('#result').innerHTML = `<div class="card stack">
+        <div class="row between"><h3>${esc(a.ref)}</h3>${statusBadge(a.status)}</div>
+        <div class="summary">
+          <div><span>Patient</span><b>${esc(a.patientName)}</b></div>
+          <div><span>Doctor</span><b>${esc(a.doctor.name)} (${esc(a.doctor.specialty)})</b></div>
+          <div><span>Date & Time</span><b>${fmtDate(a.date)} · ${fmtTime(a.time)}</b></div>
+          <div><span>Consultation fee</span><b>${money(a.doctor.fee)}</b></div>
+          ${a.reason ? `<div><span>Reason</span><b>${esc(a.reason)}</b></div>` : ''}
+        </div>
+        ${a.status === 'Pending' ? '<div class="alert warn">Waiting for the hospital to confirm. Please check again later.</div>' : ''}
+        ${a.status === 'Confirmed' ? '<div class="alert info">Your appointment is confirmed. Please arrive 15 minutes early.</div>' : ''}
+        ${['Pending', 'Confirmed'].includes(a.status) ? '<button class="btn btn-danger" id="cancel">Cancel this booking</button>' : ''}
+      </div>`;
+      $('#cancel')?.addEventListener('click', async e => {
+        if (!(await confirmBox('Cancel this appointment? This cannot be undone.', { ok: 'Cancel booking', danger: true }))) return;
+        busy(e.target, async () => { show(await api('/appointments/lookup/cancel', { method: 'POST', body: { ref: a.ref, phone } }), phone); toast('Your booking was cancelled.', 'success'); });
+      });
+    }
+    form.onsubmit = e => {
+      e.preventDefault();
+      const { ref, phone } = formData(form);
+      busy($('button', form), async () => {
+        $('#result').innerHTML = '';
+        show(await api(`/appointments/lookup?ref=${encodeURIComponent(ref)}&phone=${encodeURIComponent(phone)}`), phone);
+      });
+    };
+  </script>
+</body>
+</html>

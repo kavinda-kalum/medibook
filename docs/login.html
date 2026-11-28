@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login · MediBook Hospital</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="auth">
+    <div class="auth-hero">
+      <h1>Your Health,<br>Our Priority</h1>
+      <p style="opacity:.85">Book doctor appointments online, keep your medical records and prescriptions in one place.</p>
+      <div class="row" style="gap:28px"><div><h3 style="color:#fff">50+</h3><small>Specialist doctors</small></div><div><h3 style="color:#fff">10k+</h3><small>Happy patients</small></div><div><h3 style="color:#fff">24/7</h3><small>Support</small></div></div>
+      <img src="assets/img/hero-doctor.jpg" alt="Doctor">
+    </div>
+    <div class="auth-form">
+      <form id="form">
+        <h2 style="color:var(--text)">Welcome back 👋</h2>
+        <p class="muted" style="margin:6px 0 24px">Log in as a patient, doctor, receptionist or admin.</p>
+        <div id="msg"></div>
+        <div class="field"><label>Email address</label><div class="input-icon"><i class="bi bi-envelope"></i><input class="input" type="email" name="email" placeholder="you@example.com" required autocomplete="email"></div></div>
+        <div class="field"><label>Password</label><div class="input-icon"><i class="bi bi-lock"></i><input class="input" type="password" name="password" placeholder="••••••••" required autocomplete="current-password"></div></div>
+        <button class="btn btn-primary btn-block" style="margin-top:6px">Login</button>
+        <p style="text-align:center;margin-top:18px" class="muted">Don't have an account? <a href="register.html" id="regLink">Register</a></p>
+        <p style="text-align:center;margin-top:6px" class="muted">Or <a href="doctors.html">book as a guest</a> without an account.</p>
+        <details class="demo-box"><summary>Demo accounts (only if demo data is loaded)</summary>
+          <p style="margin-top:8px">Admin: admin@medibook.lk / admin123<br>Reception: reception@medibook.lk / reception123<br>Doctor: nimal@medibook.lk / doctor123<br>Patient: kamal@example.com / patient123</p></details>
+      </form>
+    </div>
+  </div>
+  <script src="js/config.js"></script>
+  <script src="js/core.js"></script>
+  <script>
+    mountSite('login');
+    const params = new URLSearchParams(location.search);
+    const next = params.get('next');
+    const safeNext = next && /^[\w\-./?=#&%]+$/.test(next) && !next.includes('//') ? next : null;
+    if (safeNext) $('#regLink').href = 'register.html?next=' + encodeURIComponent(safeNext);
+    if (params.get('expired')) $('#msg').innerHTML = '<div class="alert warn" style="margin-bottom:14px">Your session expired. Please log in again.</div>';
+    if (Auth.user && !params.get('expired')) location.href = safeNext || Auth.home(Auth.user.role);
+    $('#form').onsubmit = e => {
+      e.preventDefault();
+      busy($('button', e.target), async () => {
+        const r = await api('/auth/login', { method: 'POST', body: formData(e.target) });
+        Auth.set(r.token, r.user);
+        const staffPage = Auth.home(r.user.role);
+        location.href = safeNext && (r.user.role === 'patient' || safeNext.startsWith(staffPage)) ? safeNext : staffPage;
+      });
+    };
+  </script>
+</body>
+</html>

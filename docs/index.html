@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MediBook Hospital · Compassionate Care in Kandy</title>
+  <meta name="description" content="MediBook Hospital, Kandy – book doctor appointments online.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <section class="hero">
+    <div class="container">
+      <h1>Compassionate Care.<br>Better Health.<span>Stronger Tomorrow.</span></h1>
+      <p>We are committed to providing exceptional healthcare with advanced technology and a patient-first approach — right here in Kandy.</p>
+      <div class="row wrap">
+        <a class="btn btn-primary" href="doctors.html"><i class="bi bi-calendar-plus"></i>Book Appointment</a>
+        <a class="btn btn-outline" href="track.html"><i class="bi bi-search"></i>Track My Booking</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="container features">
+    <div class="card">
+      <div class="feature"><i class="bi bi-people"></i><div><b>Patient First</b><p>Your health and well-being are at the heart of everything we do.</p></div></div>
+      <div class="feature"><i class="bi bi-heart-pulse"></i><div><b>Advanced Care</b><p>Modern equipment for accurate diagnosis and effective treatment.</p></div></div>
+      <div class="feature"><i class="bi bi-shield-check"></i><div><b>Expert Team</b><p>Highly skilled doctors and caring healthcare professionals.</p></div></div>
+      <div class="feature"><i class="bi bi-award"></i><div><b>Trusted Care</b><p>Ethical, transparent and quality healthcare for every family.</p></div></div>
+    </div>
+  </div>
+
+  <section class="section" id="services">
+    <div class="container">
+      <div class="section-head"><small>OUR SERVICES</small><h2>Comprehensive Care for You and Your Family</h2></div>
+      <div class="services" id="serviceGrid"></div>
+      <div style="text-align:center;margin-top:36px"><a class="btn btn-primary" href="doctors.html">View All Doctors</a></div>
+    </div>
+  </section>
+
+  <section class="stats-band">
+    <div class="container">
+      <div><i class="bi bi-people"></i><b>25,000+</b>Happy Patients</div>
+      <div><i class="bi bi-person-badge"></i><b id="statDoctors">50+</b>Expert Doctors</div>
+      <div><i class="bi bi-hospital"></i><b>300+</b>Hospital Beds</div>
+      <div><i class="bi bi-award"></i><b>18+</b>Years of Excellence</div>
+    </div>
+  </section>
+
+  <section class="section" id="doctors">
+    <div class="container">
+      <div class="section-head"><small>OUR DOCTORS</small><h2>Meet Our Specialists</h2></div>
+      <div class="doctor-grid" id="doctorGrid"><div class="spinner"></div></div>
+    </div>
+  </section>
+
+  <section class="section" id="about" style="padding-top:20px">
+    <div class="container about-grid">
+      <div class="stack">
+        <h3>About MediBook Hospital</h3>
+        <p class="muted">MediBook Hospital is a multi-specialty healthcare institution in Kandy dedicated to delivering world-class medical services with compassion and excellence. Our modern facilities and expert team ensure the best outcomes for our patients.</p>
+        <div><a class="btn btn-primary" href="doctors.html">Our Doctors</a></div>
+      </div>
+      <img src="assets/img/hospital.jpg" alt="MediBook Hospital building">
+      <form class="card flat" id="quickBook" style="background:var(--blue-50)">
+        <h4>Book an Appointment</h4>
+        <p class="small muted" style="margin:4px 0 16px">Choose a department and date — we'll show you the available doctors.</p>
+        <div class="field"><select class="input" name="specialty" id="qbSpec"><option value="">Select Department</option></select></div>
+        <button class="btn btn-primary btn-block">Find a Doctor</button>
+        <p class="small muted" style="margin-top:12px">No account needed — you can book as a guest.</p>
+      </form>
+    </div>
+  </section>
+
+  <section class="highlights">
+    <div class="container">
+      <div class="highlight"><i class="bi bi-truck-front"></i><div><b>24/7 Emergency</b><div class="small muted">Always here when you need us</div></div></div>
+      <div class="highlight"><i class="bi bi-calendar-check"></i><div><b>Easy Appointments</b><div class="small muted">Book online in just a few clicks</div></div></div>
+      <div class="highlight"><i class="bi bi-shield-plus"></i><div><b>Insurance Support</b><div class="small muted">We accept major insurance plans</div></div></div>
+      <div class="highlight"><i class="bi bi-headset"></i><div><b>Patient Support</b><div class="small muted">We're here to help you</div></div></div>
+    </div>
+  </section>
+
+  <script src="js/config.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/shared.js"></script>
+  <script>
+    mountSite('home');
+    const SERVICES = [
+      ['heart-pulse', 'Cardiology', 'Expert heart care for a healthier tomorrow.'],
+      ['emoji-smile', 'Paediatrics', 'Gentle care for babies, children and teens.'],
+      ['person-walking', 'Orthopaedics', 'Treatment for bones, joints and muscles.'],
+      ['droplet', 'Dermatology', 'Care for skin, hair and nail conditions.'],
+      ['clipboard2-pulse', 'General Medicine', 'Everyday check-ups and family health care.'],
+      ['ear', 'ENT', 'Ear, nose and throat diagnosis and treatment.']
+    ];
+    $('#serviceGrid').innerHTML = SERVICES.map(([i, t, d]) => `
+      <a class="card service" href="doctors.html?specialty=${encodeURIComponent(t)}"><div class="icon-circle"><i class="bi bi-${i}"></i></div><h4>${t}</h4><p>${d}</p><span style="color:var(--blue);font-weight:500">Learn More <i class="bi bi-arrow-right"></i></span></a>`).join('');
+
+    api('/doctors').then(list => {
+      if (list.length) $('#statDoctors').textContent = list.length;
+      $('#doctorGrid').innerHTML = list.slice(0, 4).map(d => doctorCard(d)).join('') || emptyState('Our doctors will be listed here soon.', 'person-badge');
+      const specs = [...new Set(list.map(d => d.specialty))].sort();
+      $('#qbSpec').innerHTML += specs.map(s => `<option>${esc(s)}</option>`).join('');
+    }).catch(e => { $('#doctorGrid').innerHTML = `<div class="alert">${esc(e.message)}</div>`; });
+
+    $('#quickBook').onsubmit = e => { e.preventDefault(); const s = $('#qbSpec').value; location.href = 'doctors.html' + (s ? '?specialty=' + encodeURIComponent(s) : ''); };
+  </script>
+</body>
+</html>

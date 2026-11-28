@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Book Appointment · MediBook Hospital</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <section class="page-banner"><div class="container"><h1>Book Appointment</h1><p><a href="doctors.html" style="color:#fff">Find a Doctor</a> › <span id="crumb">Book</span></p></div></section>
+  <section class="section" style="padding-top:36px">
+    <div class="container book-grid">
+      <aside class="card stack" id="profile"><div class="spinner"></div></aside>
+      <div class="card" id="widget"><div class="spinner"></div></div>
+    </div>
+  </section>
+  <script src="js/config.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/shared.js"></script>
+  <script>
+    mountSite('doctors');
+    const id = new URLSearchParams(location.search).get('doctor');
+    const user = Auth.user;
+    (async () => {
+      if (!id) { location.href = 'doctors.html'; return; }
+      try {
+        const d = await api('/doctors/' + id);
+        $('#crumb').textContent = d.name;
+        $('#profile').innerHTML = `
+          <div class="photo" style="height:260px;border-radius:16px;background:var(--blue-100) center top/cover;${d.photo ? `background-image:url('${esc(photoSrc(d.photo))}')` : ''};display:grid;place-items:center;font-size:60px;color:var(--blue)">${d.photo ? '' : esc(initials(d.name))}</div>
+          <div><h3>${esc(d.name)}</h3><p style="color:var(--blue)">${esc(d.specialty)}${d.qualifications ? ' · ' + esc(d.qualifications) : ''}</p></div>
+          <div class="kv" style="grid-template-columns:repeat(2,1fr)"><div><span>Experience</span><b>${d.experience || 0}+ years</b></div><div><span>Fee</span><b>${money(d.fee)}</b></div></div>
+          ${d.about ? `<div><b>About</b><p class="muted" style="margin-top:4px">${esc(d.about)}</p></div>` : ''}
+          <div class="small"><i class="bi bi-calendar3" style="color:var(--blue)"></i> Available: ${daysText(d.days)} · ${fmtTime(d.startTime)} – ${fmtTime(d.endTime)}</div>`;
+        if (user && user.role !== 'patient') {
+          $('#widget').innerHTML = `<div class="alert info">You are logged in as <b>${esc(user.role)}</b>. To book for a patient, use <a href="${Auth.home(user.role)}${user.role === 'reception' ? '#new?doctor=' + id : ''}">your dashboard</a>.</div>`;
+          return;
+        }
+        await bookingWidget($('#widget'), { doctorId: id, mode: user ? 'patient' : 'public' });
+      } catch (e) { $('#profile').innerHTML = `<div class="alert">${esc(e.message)}</div>`; $('#widget').innerHTML = ''; }
+    })();
+  </script>
+</body>
+</html>
