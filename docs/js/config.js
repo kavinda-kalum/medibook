@@ -1,5 +1,5 @@
 // ⚙️ Change RENDER_URL to your Render web service URL after you deploy the backend.
-const RENDER_URL = 'https://medibook-api.onrender.com';
+const RENDER_URL = 'https://medibook-api-1aji.onrender.com';
 
 const isLocal = ['localhost', '127.0.0.1', ''].includes(location.hostname) || location.protocol === 'file:';
 window.MEDIBOOK_CONFIG = {
