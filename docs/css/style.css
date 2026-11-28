@@ -124,7 +124,7 @@ table.table { width: 100%; border-collapse: collapse; min-width: 720px; }
 .footer-bottom { border-top: 1px solid rgba(255,255,255,.15); margin-top: 40px; padding-top: 20px; display: flex; justify-content: space-between; font-size: 12px; flex-wrap: wrap; gap: 8px; }
 
 /* ===== Home page ===== */
-.hero { background: linear-gradient(90deg, #f5f8fd 0%, rgba(245,248,253,.94) 38%, rgba(245,248,253,0) 62%), url('../assets/img/hero-care.jpg') right center / cover no-repeat; min-height: 560px; display: flex; align-items: center; }
+.hero { background: linear-gradient(90deg, #f5f8fd 0%, #f5f8fd 41%, rgba(245,248,253,0) 51%), url('../assets/img/hero-care.jpg') right center / max(60%, 840px) auto no-repeat, #f5f8fd; min-height: 560px; display: flex; align-items: center; }
 .hero h1 span { color: var(--blue); display: block; }
 .hero p { color: var(--sub); font-size: 16px; max-width: 520px; margin: 20px 0 28px; }
 .features { margin-top: -48px; position: relative; z-index: 2; }
@@ -192,7 +192,7 @@ table.table { width: 100%; border-collapse: collapse; min-width: 720px; }
 .auth { display: grid; grid-template-columns: 1fr 1fr; min-height: calc(100vh - 118px); }
 .auth-hero { background: linear-gradient(160deg, var(--blue), #092966); color: #fff; padding: 56px; display: flex; flex-direction: column; gap: 22px; overflow: hidden; }
 .auth-hero h1 { color: #fff; }
-.auth-hero img { border-radius: 28px 28px 0 0; margin-top: auto; max-height: 420px; object-fit: cover; object-position: top; }
+.auth-hero img { border-radius: 28px 28px 0 0; margin-top: auto; height: 460px; width: 100%; object-fit: cover; object-position: center 14%; }
 .auth-form { display: grid; place-items: center; padding: 40px 20px; background: #fff; }
 .auth-form form { width: min(440px, 100%); }
 .demo-box { margin-top: 20px; background: var(--blue-50); border-radius: var(--r-md); padding: 12px 16px; font-size: 12px; color: var(--sub); }
@@ -321,3 +321,5 @@ table.table { width: 100%; border-collapse: collapse; min-width: 720px; }
   .footer-cols { grid-template-columns: 1fr; }
 }
 .table td:first-child { white-space: nowrap; }
+.nav-links a.btn-primary, .nav-links a.btn-primary:hover { color: #fff; }
+.nav-links a.btn-outline { color: var(--navy); }
