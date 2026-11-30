@@ -72,7 +72,15 @@ function modal(title, html, { size = '' } = {}) {
   const back = document.createElement('div');
   back.className = 'modal-back';
   back.innerHTML = `<div class="modal ${size}" role="dialog"><div class="modal-head"><h3>${title}</h3><button aria-label="Close">&times;</button></div><div class="modal-body">${html}</div></div>`;
-  const close = () => back.remove();
+  // close with a short fade/scale-out (150ms), see motion.css
+  const close = () => {
+    if (back.classList.contains('closing')) return;
+    back.classList.add('closing');
+    document.removeEventListener('keydown', onKey);
+    setTimeout(() => back.remove(), 150);
+  };
+  const onKey = e => { if (e.key === 'Escape') close(); };
+  document.addEventListener('keydown', onKey);
   back.addEventListener('click', e => { if (e.target === back) close(); });
   $('.modal-head button', back).onclick = close;
   document.body.appendChild(back);
@@ -193,6 +201,8 @@ const Panel = {
     el.innerHTML = spinner();
     try { await v.render(el, this.params); }
     catch (e) { el.innerHTML = `<div class="alert">${esc(e.message)}</div>`; }
+    // slide the new view in (see motion.css)
+    el.classList.remove('view-enter'); void el.offsetWidth; el.classList.add('view-enter');
   },
   refresh() { this.show(); },
   async pollNotifications() {
